@@ -29,7 +29,7 @@ function passwortStimmt(eingabe) {
 // gibt { fehler, status } oder { token } zurück
 export function anmelden(passwort) {
     if (Date.now() < gesperrtBis) {
-        return { fehler: 'zu viele versuche, bitte in ' + sperre_minuten + ' minuten noch einmal', status: 429 }
+        return { fehler: 'Zu viele Versuche, bitte in ' + sperre_minuten + ' Minuten noch einmal', status: 429 }
     }
     if (typeof passwort !== 'string' || !passwortStimmt(passwort)) {
         fehlversuche++
@@ -37,7 +37,7 @@ export function anmelden(passwort) {
             fehlversuche = 0
             gesperrtBis = Date.now() + sperre_minuten * 60 * 1000
         }
-        return { fehler: 'das passwort stimmt nicht', status: 401 }
+        return { fehler: 'Das Passwort stimmt nicht', status: 401 }
     }
     fehlversuche = 0
     const token = crypto.randomUUID()

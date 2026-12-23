@@ -7,14 +7,14 @@ export async function getLeistungen(_req, res){
         res.status(200).json(leistungen)
     }   catch (err){
         console.log(err)
-        res.status(500).json({error: 'leistungen konnten nicht geladen werden'})
+        res.status(500).json({error: 'Die Leistungen konnten nicht geladen werden'})
     }
 }
 
 export async function getMitarbeiterFuerLeistung(req,res){
     const leistungId = Number(req.params.id)
     if(!Number.isInteger(leistungId)){
-        return res.status(400).json({error: 'ungültige leistung'})
+        return res.status(400).json({error: 'Ungültige Leistung'})
     }
     try {
 
@@ -27,6 +27,6 @@ export async function getMitarbeiterFuerLeistung(req,res){
     }
 catch(err){
     console.log(err)
-    res.status(500).json({error: 'personen können nicht geladen werden'})
+    res.status(500).json({error: 'Die Personen konnten nicht geladen werden'})
     }
 }

@@ -10,26 +10,26 @@ export function postLogin(req, res) {
         return res.status(ergebnis.status).json({ error: ergebnis.fehler })
     }
     res.cookie(cookieName, ergebnis.token, cookieOptionen)
-    res.status(200).json({ message: 'angemeldet' })
+    res.status(200).json({ message: 'Angemeldet' })
 }
 
 export function postLogout(req, res) {
     abmelden(tokenAusCookie(req))
     res.clearCookie(cookieName)
-    res.status(200).json({ message: 'abgemeldet' })
+    res.status(200).json({ message: 'Abgemeldet' })
 }
 
 // middleware: lässt nur angemeldete durch
 export function nurSalon(req, res, next) {
     if (!istAngemeldet(tokenAusCookie(req))) {
-        return res.status(401).json({ error: 'bitte zuerst anmelden' })
+        return res.status(401).json({ error: 'Bitte zuerst anmelden' })
     }
     next()
 }
 
 export async function getTagesuebersicht(req, res) {
     if (!istDatum(req.query.datum)) {
-        return res.status(400).json({ error: 'datum bitte als JJJJ-MM-TT' })
+        return res.status(400).json({ error: 'Datum bitte als JJJJ-MM-TT' })
     }
     res.status(200).json(await tagesuebersicht(req.query.datum))
 }
@@ -38,16 +38,16 @@ export async function putStatus(req, res) {
     const id = Number(req.params.id)
     const status = req.body?.status
     if (!Number.isInteger(id)) {
-        return res.status(400).json({ error: 'ungültiger termin' })
+        return res.status(400).json({ error: 'Ungültiger Termin' })
     }
     if (status !== 'erledigt' && status !== 'storniert') {
-        return res.status(400).json({ error: 'status muss erledigt oder storniert sein' })
+        return res.status(400).json({ error: 'Status muss erledigt oder storniert sein' })
     }
     const ergebnis = await terminStatusSetzen(id, status)
     if (ergebnis.fehler) {
         return res.status(ergebnis.status).json({ error: ergebnis.fehler })
     }
-    res.status(200).json({ message: 'der termin ist jetzt ' + status })
+    res.status(200).json({ message: 'Der Termin ist jetzt ' + status })
 }
 
 export async function getMitarbeiter(_req, res) {
@@ -67,20 +67,20 @@ function leistungAusEingabe(body) {
     const aktiv = body?.aktiv ?? true
 
     if (name.length < 2 || name.length > 100) {
-        return { fehler: 'bitte einen namen mit 2 bis 100 zeichen angeben' }
+        return { fehler: 'Bitte einen Namen mit 2 bis 100 Zeichen angeben' }
     }
     // länger als 9 stunden passt in keinen öffnungstag
     if (!Number.isInteger(dauer) || dauer < 15 || dauer > 540) {
-        return { fehler: 'die dauer muss zwischen 15 und 540 minuten liegen' }
+        return { fehler: 'Die Dauer muss zwischen 15 und 540 Minuten liegen' }
     }
     if (typeof preis !== 'number' || !(preis >= 0 && preis <= 9999)) {
-        return { fehler: 'der preis muss zwischen 0 und 9999 euro liegen' }
+        return { fehler: 'Der Preis muss zwischen 0 und 9999 Euro liegen' }
     }
     if (typeof aktiv !== 'boolean') {
         return { fehler: 'aktiv muss true oder false sein' }
     }
     if (!Array.isArray(personen) || personen.length == 0 || !personen.every(Number.isInteger)) {
-        return { fehler: 'bitte mindestens eine person auswählen, die das anbietet' }
+        return { fehler: 'Bitte mindestens eine Person auswählen, die das anbietet' }
     }
     return {
         leistung: {
@@ -105,7 +105,7 @@ export async function postLeistung(req, res) {
 export async function putLeistung(req, res) {
     const id = Number(req.params.id)
     if (!Number.isInteger(id)) {
-        return res.status(400).json({ error: 'ungültige leistung' })
+        return res.status(400).json({ error: 'Ungültige Leistung' })
     }
     const eingabe = leistungAusEingabe(req.body)
     if (eingabe.fehler) {
@@ -115,5 +115,5 @@ export async function putLeistung(req, res) {
     if (ergebnis.fehler) {
         return res.status(ergebnis.status).json({ error: ergebnis.fehler })
     }
-    res.status(200).json({ message: 'die leistung wurde gespeichert' })
+    res.status(200).json({ message: 'Die Leistung wurde gespeichert' })
 }

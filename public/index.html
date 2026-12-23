@@ -1,0 +1,86 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Termin buchen – Friseursalon Schnittpunkt</title>
+    <link rel="icon" href="logo.svg" type="image/svg+xml">
+    <link rel="stylesheet" href="css/style.css">
+    <script type="module" src="js/buchung.js"></script>
+</head>
+<body>
+    <header class="kopf">
+        <a class="marke" href="index.html">
+            <img src="logo.svg" alt="" width="36" height="36">
+            <span>Schnittpunkt</span>
+        </a>
+        <nav>
+            <a href="index.html" aria-current="page">Termin buchen</a>
+            <a href="storno.html">Termin stornieren</a>
+        </nav>
+    </header>
+
+    <main class="schmal">
+        <form id="buchung" novalidate>
+            <h1>Termin buchen</h1>
+            <p class="einleitung">Dienstag bis Freitag 9 bis 18 Uhr, Samstag 9 bis 14 Uhr. Ein Konto brauchst du nicht.</p>
+
+            <fieldset>
+                <legend>1. Was dürfen wir machen?</legend>
+                <div id="leistungen" class="leistungen"></div>
+            </fieldset>
+
+            <fieldset id="schritt-person" hidden>
+                <legend>2. Zu wem möchtest du?</legend>
+                <div id="personen" class="auswahl"></div>
+            </fieldset>
+
+            <fieldset id="schritt-zeit" hidden>
+                <legend>3. Wann passt es dir?</legend>
+                <div class="tagwahl">
+                    <button type="button" id="tag-zurueck" class="knopf-leise" aria-label="Vorheriger Tag">‹</button>
+                    <input type="date" id="datum" aria-label="Datum">
+                    <button type="button" id="tag-vor" class="knopf-leise" aria-label="Nächster Tag">›</button>
+                    <strong id="datum-text"></strong>
+                </div>
+                <div id="zeiten" class="auswahl zeiten" aria-live="polite"></div>
+            </fieldset>
+
+            <fieldset id="schritt-kontakt" hidden>
+                <legend>4. Wie erreichen wir dich?</legend>
+                <label>Name
+                    <input type="text" id="name" autocomplete="name" maxlength="100">
+                </label>
+                <label>Telefonnummer
+                    <input type="tel" id="telefon" autocomplete="tel" maxlength="30">
+                </label>
+                <label>E-Mail
+                    <input type="email" id="email" autocomplete="email" maxlength="100">
+                </label>
+                <label class="haken">
+                    <input type="checkbox" id="merken">
+                    Meine Daten auf diesem Gerät für den nächsten Termin merken
+                </label>
+                <p id="zusammenfassung" class="zusammenfassung"></p>
+                <button type="submit" id="absenden" class="knopf">Termin verbindlich buchen</button>
+            </fieldset>
+
+            <p id="meldung" class="meldung" role="alert" hidden></p>
+        </form>
+
+        <section id="bestaetigung" tabindex="-1" hidden>
+            <h1>Dein Termin steht</h1>
+            <dl id="bestaetigung-daten" class="daten"></dl>
+            <div class="code">
+                <p>Dein Stornocode</p>
+                <output id="storno-code"></output>
+                <button type="button" id="code-kopieren" class="knopf-leise">Code kopieren</button>
+            </div>
+            <p>Bitte bewahre den Code auf. Nur damit kannst du bis 24 Stunden vorher <a id="storno-link" href="storno.html">selbst stornieren</a>, danach nur noch telefonisch.</p>
+            <p><a href="index.html">Weiteren Termin buchen</a></p>
+        </section>
+    </main>
+
+    <footer class="fuss"><a href="salon.html">Für das Team</a></footer>
+</body>
+</html>

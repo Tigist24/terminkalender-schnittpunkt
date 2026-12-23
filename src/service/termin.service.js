@@ -122,7 +122,7 @@ export async function freieZeiten(leistungId, datum, mitarbeiterId) {
 export async function buchen(daten) {
     const leistung = await findLeistung(daten.leistung_id)
     if (!leistung || !leistung.aktiv) {
-        return { fehler: 'die leistung gibt es nicht', status: 400 }
+        return { fehler: 'Diese Leistung gibt es nicht', status: 400 }
     }
 
     const start = uhrzeitZuMinuten(daten.uhrzeit)
@@ -133,7 +133,7 @@ export async function buchen(daten) {
 
     const personen = await moeglichePersonen(leistung.id, daten.mitarbeiter_id)
     if (personen.length == 0) {
-        return { fehler: 'diese person bietet diese leistung nicht an', status: 400 }
+        return { fehler: 'Diese Person bietet die Leistung nicht an', status: 400 }
     }
 
     const beginn = zuDatetime(daten.datum, start)
@@ -164,7 +164,7 @@ export async function buchen(daten) {
         }
         if (!gewaehlt) {
             await conn.rollback()
-            return { fehler: 'dieses zeitfenster ist schon belegt, wähle ein anderes', status: 409 }
+            return { fehler: 'Dieses Zeitfenster ist schon belegt, bitte wähle ein anderes', status: 409 }
         }
 
         const kundeId = await speichereKunde(conn, daten)
@@ -202,7 +202,7 @@ export async function buchen(daten) {
 export async function terminZumCode(code) {
     const termin = await findByCode(code)
     if (!termin) {
-        return { fehler: 'zu diesem code gibt es keinen termin' }
+        return { fehler: 'Zu diesem Code gibt es keinen Termin' }
     }
     delete termin.id
     return { termin: termin }
@@ -213,15 +213,15 @@ export async function terminZumCode(code) {
 export async function stornierenMitCode(code) {
     const termin = await findByCode(code)
     if (!termin) {
-        return { fehler: 'zu diesem code gibt es keinen termin', status: 404 }
+        return { fehler: 'Zu diesem Code gibt es keinen Termin', status: 404 }
     }
     if (termin.status != 'gebucht') {
-        return { fehler: 'dieser termin ist schon ' + termin.status, status: 409 }
+        return { fehler: 'Dieser Termin ist schon ' + termin.status, status: 409 }
     }
     const grenze = new Date(Date.now() + storno_frist * 60 * 60 * 1000)
     if (datetimeZuDate(termin.beginn) < grenze) {
         return {
-            fehler: 'weniger als ' + storno_frist + ' stunden vorher geht das nur telefonisch über den salon',
+            fehler: 'Weniger als ' + storno_frist + ' Stunden vorher geht das nur telefonisch über den Salon',
             status: 403
         }
     }
@@ -242,10 +242,10 @@ export async function tagesuebersicht(datum) {
 export async function terminStatusSetzen(id, status) {
     const termin = await findById(id)
     if (!termin) {
-        return { fehler: 'diesen termin gibt es nicht', status: 404 }
+        return { fehler: 'Diesen Termin gibt es nicht', status: 404 }
     }
     if (termin.status == 'storniert' || termin.status == status) {
-        return { fehler: 'dieser termin ist schon ' + termin.status, status: 409 }
+        return { fehler: 'Dieser Termin ist schon ' + termin.status, status: 409 }
     }
     if (status == 'storniert') {
         await stornieren(id)
@@ -253,7 +253,7 @@ export async function terminStatusSetzen(id, status) {
     }
     // wurde der termin gerade eben storniert, ändert erledigen() nichts mehr
     if (!await erledigen(id)) {
-        return { fehler: 'dieser termin wurde gerade storniert', status: 409 }
+        return { fehler: 'Dieser Termin wurde gerade storniert', status: 409 }
     }
     return {}
 }

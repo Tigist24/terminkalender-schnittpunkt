@@ -1,0 +1,167 @@
+:root {
+    --grund: #eef3f1;
+    --flaeche: #ffffff;
+    --text: #18302d;
+    --text-leise: #526762;
+    --linie: #c5d2ce;
+    --petrol: #17403c;
+    --petrol-hell: #dcebe7;
+    --orange: #e8743b;
+    --rot: #a62b1f;
+    --rot-hell: #fbe6e2;
+    --radius: 8px;
+}
+
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+
+body {
+    margin: 0;
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    background: var(--grund);
+    color: var(--text);
+    font: 1rem/1.5 "Avenir Next", Avenir, "Segoe UI", Roboto, sans-serif;
+}
+
+h1, h2, h3, p, dl { margin: 0; }
+h1 { font-size: 2rem; line-height: 1.15; letter-spacing: -0.02em; }
+h2 { font-size: 1.25rem; }
+h3 { font-size: 1rem; }
+a { color: var(--petrol); }
+:focus-visible { outline: 3px solid var(--orange); outline-offset: 2px; }
+
+/* kopf und fuß */
+.kopf {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.75rem 2rem;
+    padding: 1rem 1.5rem;
+    background: var(--flaeche);
+    border-bottom: 1px solid var(--linie);
+}
+.marke { display: flex; align-items: center; gap: 0.6rem; font-size: 1.25rem; font-weight: 700; text-decoration: none; }
+.kopf nav { display: flex; align-items: center; gap: 1.25rem; }
+.kopf nav a[aria-current] { font-weight: 700; text-decoration-color: var(--orange); text-decoration-thickness: 3px; text-underline-offset: 6px; }
+.fuss { margin-top: auto; padding: 1.5rem; text-align: center; font-size: 0.9rem; }
+
+main { width: 100%; max-width: 76rem; margin: 0 auto; padding: 2.5rem 1.5rem; }
+main.schmal { max-width: 44rem; }
+.einleitung { margin-top: 0.5rem; color: var(--text-leise); }
+
+/* formulare */
+fieldset { margin: 2.25rem 0 0; padding: 0; border: 0; min-width: 0; }
+legend { padding: 0; margin-bottom: 0.75rem; font-size: 1.25rem; font-weight: 700; }
+label { display: block; font-weight: 600; }
+label + label { margin-top: 1rem; }
+input:not([type=radio], [type=checkbox]) {
+    display: block;
+    width: 100%;
+    min-height: 2.75rem;
+    margin-top: 0.25rem;
+    padding: 0.5rem 0.75rem;
+    border: 1px solid #7d918c;
+    border-radius: var(--radius);
+    background: var(--flaeche);
+    color: inherit;
+    font: inherit;
+}
+.haken { display: flex; align-items: center; gap: 0.6rem; font-weight: 400; }
+.haken input { width: 1.2rem; height: 1.2rem; flex: none; accent-color: var(--petrol); }
+
+button { font: inherit; cursor: pointer; border-radius: var(--radius); }
+button:disabled { opacity: 0.45; cursor: default; }
+.knopf { min-height: 2.75rem; padding: 0.5rem 1.4rem; border: 0; background: var(--petrol); color: #fff; font-weight: 700; }
+.knopf:hover:enabled { background: #0d2b28; }
+.knopf-warnung { background: var(--rot); }
+.knopf-warnung:hover:enabled { background: #7f1f16; }
+.knopf-leise { min-height: 2.5rem; padding: 0.3rem 0.9rem; border: 1px solid var(--linie); background: var(--flaeche); color: var(--petrol); font-weight: 600; }
+.knopf-leise:hover:enabled { border-color: var(--petrol); }
+.knopf-leise.warnung { color: var(--rot); }
+
+/* auswahl per radio: das input liegt unsichtbar über der beschriftung */
+.leistungen label, .auswahl label { position: relative; margin: 0; }
+.leistungen input, .auswahl input { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; opacity: 0; cursor: pointer; }
+.leistungen span, .auswahl span { border: 1px solid var(--linie); background: var(--flaeche); }
+.leistungen input:hover + span, .auswahl input:hover + span { border-color: var(--petrol); }
+.leistungen input:checked + span, .auswahl input:checked + span { background: var(--petrol); border-color: var(--petrol); color: #fff; }
+.leistungen input:focus-visible + span, .auswahl input:focus-visible + span { outline: 3px solid var(--orange); outline-offset: 2px; }
+
+.leistungen { display: grid; grid-template-columns: repeat(auto-fill, minmax(18rem, 1fr)); gap: 0.6rem; }
+.leistungen span { display: grid; grid-template-columns: 1fr auto; align-items: center; height: 100%; padding: 0.7rem 1rem; border-radius: var(--radius); }
+.leistungen small { grid-row: 2; font-weight: 400; font-size: 0.9rem; }
+.leistungen b { grid-row: 1 / 3; grid-column: 2; font-variant-numeric: tabular-nums; }
+
+.auswahl { display: flex; flex-wrap: wrap; gap: 0.6rem; }
+.auswahl span { display: block; padding: 0.55rem 1.1rem; border-radius: var(--radius); }
+.zeiten { display: grid; grid-template-columns: repeat(auto-fill, minmax(4.75rem, 1fr)); }
+.zeiten span { padding-inline: 0; text-align: center; font-variant-numeric: tabular-nums; }
+.zeiten p { grid-column: 1 / -1; }
+
+.tagwahl { display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem; margin-bottom: 1rem; }
+.tagwahl input:not([type=radio]) { width: auto; margin: 0; }
+.tagwahl strong { margin-left: 0.5rem; }
+.zusammenfassung { margin: 1.5rem 0 1rem; padding: 0.9rem 1rem; border-left: 4px solid var(--orange); background: var(--flaeche); font-weight: 600; }
+
+/* meldungen */
+.meldung { margin: 1.25rem 0; padding: 0.8rem 1rem; border-radius: var(--radius); font-weight: 600; }
+.meldung.fehler { background: var(--rot-hell); color: #7f1f16; }
+.meldung.erfolg, .meldung.hinweis { background: var(--petrol-hell); color: var(--petrol); }
+
+/* bestätigung und stornoseite */
+.daten { display: grid; grid-template-columns: auto 1fr; gap: 0.4rem 1.5rem; margin: 1.5rem 0; padding: 1.25rem; border-radius: var(--radius); background: var(--flaeche); }
+.daten dt { color: var(--text-leise); }
+.daten dd { margin: 0; font-weight: 600; }
+.code { margin-bottom: 1.25rem; padding: 1.25rem; border-radius: var(--radius); background: var(--petrol); color: #fff; }
+.code output { display: block; margin: 0.25rem 0 0.9rem; font: 700 1.1rem/1.4 ui-monospace, Consolas, monospace; overflow-wrap: anywhere; user-select: all; }
+#bestaetigung:focus { outline: none; }
+#bestaetigung p + p { margin-top: 1rem; }
+.feld-mit-knopf { display: flex; flex-wrap: wrap; align-items: end; gap: 0.75rem; margin-top: 1.75rem; }
+.feld-mit-knopf label { flex: 1 1 20rem; }
+
+/* salon-bereich */
+.login { max-width: 22rem; margin: 3rem auto; }
+.login label { margin: 1.5rem 0 1rem; }
+.tagkopf { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 1rem; }
+.tagkopf .tagwahl { margin: 0; }
+.spalten { display: grid; grid-template-columns: repeat(auto-fit, minmax(16rem, 1fr)); gap: 1.25rem; margin-top: 1.5rem; }
+.spalte h2 { padding-bottom: 0.5rem; margin-bottom: 0.75rem; border-bottom: 3px solid var(--petrol); }
+.leer { color: var(--text-leise); }
+.termin { position: relative; margin-bottom: 0.75rem; padding: 0.9rem 1rem; border: 1px solid var(--linie); border-radius: var(--radius); background: var(--flaeche); overflow-wrap: anywhere; }
+.termin .zeit { font-weight: 700; font-size: 1.15rem; font-variant-numeric: tabular-nums; }
+.termin .status { position: absolute; top: 0.95rem; right: 1rem; font-size: 0.85rem; font-weight: 700; }
+.termin.erledigt { background: var(--petrol-hell); }
+.termin.storniert { background: transparent; border-style: dashed; color: var(--text-leise); }
+.termin.storniert .zeit, .termin.storniert h3 { text-decoration: line-through; }
+.termin.storniert .status { color: var(--rot); }
+.knoepfe { display: flex; gap: 0.5rem; margin-top: 0.75rem; }
+
+.leistungsverwaltung { display: grid; grid-template-columns: 1fr 20rem; gap: 2.5rem; margin-top: 3.5rem; padding-top: 2.5rem; border-top: 1px solid var(--linie); }
+.leistungsverwaltung > * { min-width: 0; }
+.leistungsverwaltung h2 { margin-bottom: 1rem; }
+.leistungsverwaltung fieldset { margin: 1.25rem 0; }
+.leistungsverwaltung legend { margin-bottom: 0.4rem; font-size: 1rem; }
+#l-personen label { margin: 0.3rem 0 0; }
+#leistung-form > .knopf { margin-top: 1.25rem; }
+.nebeneinander { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; margin-top: 1rem; align-items: end; }
+.nebeneinander label { margin: 0; }
+.tabelle { overflow-x: auto; }
+table { width: 100%; border-collapse: collapse; }
+th, td { padding: 0.55rem 0.75rem 0.55rem 0; border-bottom: 1px solid var(--linie); text-align: left; }
+th { color: var(--text-leise); font-weight: 600; }
+td:nth-child(2), td:nth-child(3) { white-space: nowrap; font-variant-numeric: tabular-nums; }
+tr.inaktiv { color: var(--text-leise); }
+
+@media (max-width: 56rem) {
+    .leistungsverwaltung { grid-template-columns: 1fr; }
+}
+@media (max-width: 40rem) {
+    main { padding: 1.75rem 1rem; }
+    .kopf { padding: 0.9rem 1rem; }
+    h1 { font-size: 1.6rem; }
+    .tagwahl strong { flex-basis: 100%; margin: 0.25rem 0 0; }
+    .tabelle th:nth-child(4), .tabelle td:nth-child(4) { display: none; }
+}

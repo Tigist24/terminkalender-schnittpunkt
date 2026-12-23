@@ -1,0 +1,90 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Salon-Bereich – Friseursalon Schnittpunkt</title>
+    <link rel="icon" href="logo.svg" type="image/svg+xml">
+    <link rel="stylesheet" href="css/style.css">
+    <script type="module" src="js/salon.js"></script>
+</head>
+<body>
+    <header class="kopf">
+        <a class="marke" href="index.html">
+            <img src="logo.svg" alt="" width="36" height="36">
+            <span>Schnittpunkt</span>
+        </a>
+        <nav>
+            <a href="index.html">Zur Buchungsseite</a>
+            <button type="button" id="abmelden" class="knopf-leise" hidden>Abmelden</button>
+        </nav>
+    </header>
+
+    <main>
+        <p id="meldung" class="meldung" role="alert" hidden></p>
+
+        <form id="login" class="login" hidden>
+            <h1>Salon-Bereich</h1>
+            <label>Passwort
+                <input type="password" id="passwort" autocomplete="current-password" required>
+            </label>
+            <button type="submit" class="knopf">Anmelden</button>
+        </form>
+
+        <div id="bereich" hidden>
+            <section>
+                <div class="tagkopf">
+                    <h1 id="tag-titel"></h1>
+                    <div class="tagwahl">
+                        <button type="button" id="tag-zurueck" class="knopf-leise" aria-label="Vorheriger Tag">‹</button>
+                        <button type="button" id="tag-heute" class="knopf-leise">Heute</button>
+                        <button type="button" id="tag-vor" class="knopf-leise" aria-label="Nächster Tag">›</button>
+                        <input type="date" id="datum" aria-label="Datum">
+                    </div>
+                </div>
+                <div id="spalten" class="spalten"></div>
+            </section>
+
+            <section class="leistungsverwaltung">
+                <div>
+                    <h2>Leistungen und Preise</h2>
+                    <div class="tabelle">
+                        <table>
+                            <thead>
+                                <tr><th>Leistung</th><th>Dauer</th><th>Preis</th><th>Wer</th><th></th></tr>
+                            </thead>
+                            <tbody id="leistungen"></tbody>
+                        </table>
+                    </div>
+                </div>
+
+                <form id="leistung-form" novalidate>
+                    <h2 id="form-titel">Neue Leistung</h2>
+                    <label>Name
+                        <input type="text" id="l-name" maxlength="100">
+                    </label>
+                    <div class="nebeneinander">
+                        <label>Dauer in Minuten
+                            <input type="number" id="l-dauer" min="15" max="540" step="5">
+                        </label>
+                        <label>Preis in Euro
+                            <input type="number" id="l-preis" min="0" max="9999" step="0.01">
+                        </label>
+                    </div>
+                    <fieldset>
+                        <legend>Wer bietet das an?</legend>
+                        <div id="l-personen"></div>
+                    </fieldset>
+                    <label class="haken">
+                        <input type="checkbox" id="l-aktiv" checked>
+                        Auf der Buchungsseite anbieten
+                    </label>
+                    <p id="form-meldung" class="meldung" role="alert" hidden></p>
+                    <button type="submit" class="knopf">Speichern</button>
+                    <button type="button" id="form-abbrechen" class="knopf-leise" hidden>Abbrechen</button>
+                </form>
+            </section>
+        </div>
+    </main>
+</body>
+</html>

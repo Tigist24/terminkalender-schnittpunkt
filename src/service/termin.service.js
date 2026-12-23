@@ -1,8 +1,8 @@
 // alle regeln aus dem gespräch
 import { findById as findLeistung } from "../repositories/leistung.repository.js"
-import { findByLeistung } from "../repositories/mitarbeiter.repository.js"
+import { findAll as findMitarbeiter, findByLeistung } from "../repositories/mitarbeiter.repository.js"
 import { pool } from "../util/db.js"
-import { terminErstellen, sperrePerson, hatUeberschneidung, anzahlAmTag, findByCode, stornieren } from "../repositories/termin.repository.js"
+import { terminErstellen, sperrePerson, hatUeberschneidung, anzahlAmTag, findByCode, findById, findByTag, stornieren, erledigen } from "../repositories/termin.repository.js"
 import { uhrzeitZuMinuten, minutenZuUhrzeit, zuDatetime, datetimeZuDate, wochentag, wochentagName } from "../util/zeit.js"
 import { speichern as speichereKunde } from "../repositories/kunde.repository.js"
 import crypto from 'crypto'
@@ -229,3 +229,31 @@ export async function stornierenMitCode(code) {
     return {}
 }
 
+// salon-bereich: alle termine eines tages und die personen für die spalten
+export async function tagesuebersicht(datum) {
+    return {
+        personen: await findMitarbeiter(),
+        termine: await findByTag(datum)
+    }
+}
+
+// der salon darf jeden termin jederzeit stornieren, ohne 24-stunden-frist
+// gibt { fehler, status } oder {} zurück
+export async function terminStatusSetzen(id, status) {
+    const termin = await findById(id)
+    if (!termin) {
+        return { fehler: 'diesen termin gibt es nicht', status: 404 }
+    }
+    if (termin.status == 'storniert' || termin.status == status) {
+        return { fehler: 'dieser termin ist schon ' + termin.status, status: 409 }
+    }
+    if (status == 'storniert') {
+        await stornieren(id)
+        return {}
+    }
+    // wurde der termin gerade eben storniert, ändert erledigen() nichts mehr
+    if (!await erledigen(id)) {
+        return { fehler: 'dieser termin wurde gerade storniert', status: 409 }
+    }
+    return {}
+}

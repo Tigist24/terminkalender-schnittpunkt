@@ -50,3 +50,28 @@ export async function findByCode(code) {
 export async function stornieren(id){
     await pool.execute("UPDATE termin SET status = 'storniert' WHERE id = ?", [id])
 }
+
+// nur gebuchte termine können erledigt werden, gibt zurück ob sich etwas geändert hat
+export async function erledigen(id){
+    const [result] = await pool.execute(
+        "UPDATE termin SET status = 'erledigt' WHERE id = ? AND status = 'gebucht'", [id])
+    return result.affectedRows > 0
+}
+
+export async function findById(id){
+    const [rows] = await pool.execute('SELECT id, status FROM termin WHERE id = ?', [id])
+    return rows[0]
+}
+
+// alle termine eines tages mit kundendaten, nur für den salon-bereich
+export async function findByTag(datum){
+    const [rows] = await pool.execute(`
+        SELECT termin.id, termin.mitarbeiter_id, termin.beginn, termin.ende, termin.preis, termin.status,
+               leistung.name AS leistung, kunde.name AS kunde, kunde.telefon, kunde.email
+        FROM termin
+        JOIN leistung ON termin.leistung_id = leistung.id
+        JOIN kunde ON termin.kunde_id = kunde.id
+        WHERE termin.beginn >= ? AND termin.beginn < DATE_ADD(?, INTERVAL 1 DAY)
+        ORDER BY termin.beginn, termin.id`, [datum, datum])
+    return rows
+}

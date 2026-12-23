@@ -9,7 +9,7 @@ export async function aktiveLeistungen(){
 export async function mitarbeiterFuerLeistung(leistungId){
     const leistung = await findById(leistungId)
     if(!leistung || !leistung.aktiv){
-        return { fehler: 'diese leistung gibt es nicht'}
+        return { fehler: 'Diese Leistung gibt es nicht'}
     }
     return {personen : await findByLeistung(leistungId)}
 }
@@ -46,10 +46,10 @@ async function speichern(leistung, leistungSchreiben){
     } catch (err) {
         await conn.rollback()
         if(err.code === 'ER_DUP_ENTRY'){
-            return { fehler: 'eine leistung mit diesem namen gibt es schon', status: 409 }
+            return { fehler: 'Eine Leistung mit diesem Namen gibt es schon', status: 409 }
         }
         if(err.code === 'ER_NO_REFERENCED_ROW_2'){
-            return { fehler: 'diese person gibt es nicht', status: 400 }
+            return { fehler: 'Diese Person gibt es nicht', status: 400 }
         }
         throw err
     } finally {
@@ -64,7 +64,7 @@ export async function leistungAnlegen(leistung){
 // bereits gebuchte termine behalten preis und ende, beides steht im termin
 export async function leistungAendern(id, leistung){
     if(!await findById(id)){
-        return { fehler: 'diese leistung gibt es nicht', status: 404 }
+        return { fehler: 'Diese Leistung gibt es nicht', status: 404 }
     }
     return await speichern(leistung, async conn => {
         await aendern(conn, id, leistung)

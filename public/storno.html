@@ -1,0 +1,44 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Termin stornieren – Friseursalon Schnittpunkt</title>
+    <link rel="icon" href="logo.svg" type="image/svg+xml">
+    <link rel="stylesheet" href="css/style.css">
+    <script type="module" src="js/storno.js"></script>
+</head>
+<body>
+    <header class="kopf">
+        <a class="marke" href="index.html">
+            <img src="logo.svg" alt="" width="36" height="36">
+            <span>Schnittpunkt</span>
+        </a>
+        <nav>
+            <a href="index.html">Termin buchen</a>
+            <a href="storno.html" aria-current="page">Termin stornieren</a>
+        </nav>
+    </header>
+
+    <main class="schmal">
+        <h1>Termin stornieren</h1>
+        <p class="einleitung">Den Stornocode hast du bei der Buchung bekommen. Online geht es bis 24 Stunden vorher, danach ruf uns bitte an.</p>
+
+        <form id="suche" class="feld-mit-knopf" novalidate>
+            <label>Stornocode
+                <input type="text" id="code" autocomplete="off" spellcheck="false" maxlength="100">
+            </label>
+            <button type="submit" class="knopf">Termin anzeigen</button>
+        </form>
+
+        <p id="meldung" class="meldung" role="alert" hidden></p>
+
+        <section id="termin" hidden>
+            <dl id="termin-daten" class="daten"></dl>
+            <button type="button" id="stornieren" class="knopf knopf-warnung">Diesen Termin stornieren</button>
+        </section>
+    </main>
+
+    <footer class="fuss"><a href="salon.html">Für das Team</a></footer>
+</body>
+</html>

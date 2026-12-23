@@ -1,5 +1,6 @@
 import { freieZeiten, buchen, terminZumCode, stornierenMitCode } from '../service/termin.service.js'
 import {istDatum, istUhrzeit} from '../util/zeit.js'
+import { sendeBestaetigung } from '../util/mail.js'
 
 
 //hier wird die id benutzt
@@ -24,13 +25,13 @@ export async function getFreieZeiten(req, res){
     const mitarbeiterId = personAusEingabe(req.query.mitarbeiter_id)
 
     if(!Number.isInteger(leistungId)){
-        return res.status(400).json({error : "bitte eine leistung wählen"})
+        return res.status(400).json({error : "Bitte eine Leistung wählen"})
     }
     if(!istDatum(datum)){
-        return res.status(400).json({error: "datum bitte als JJJJ-MM-TT"})
+        return res.status(400).json({error: "Datum bitte als JJJJ-MM-TT"})
     }
     if(mitarbeiterId !== null && !Number.isInteger(mitarbeiterId)){
-        return res.status(400).json({error: "ungültige person"})
+        return res.status(400).json({error: "Ungültige Person"})
     }
 
 
@@ -42,7 +43,7 @@ try {
     res.status(200).json(ergebnis.zeiten)
 }catch (err) {
     console.log(err)
-    res.status(500).json({ error: "freie zeiten konnten nicht geladen werden"})
+    res.status(500).json({ error: "Die freien Zeiten konnten nicht geladen werden"})
     }
 }
 
@@ -60,25 +61,25 @@ export async function postTermin(req, res){
 
 
     if(!Number.isInteger(daten.leistung_id)){
-        return res.status(400).json({error: "bitte eine leistung wählen"})
+        return res.status(400).json({error: "Bitte eine Leistung wählen"})
     }
     if(daten.mitarbeiter_id !== null && !Number.isInteger(daten.mitarbeiter_id)){
-        return res.status(400).json({error: "ungültige person"})
+        return res.status(400).json({error: "Ungültige Person"})
     }
     if(!istDatum(daten.datum)){
-        return res.status(400).json({error: "datum bitte als JJJJ-MM-TT"})
+        return res.status(400).json({error: "Datum bitte als JJJJ-MM-TT"})
     }
     if(!istUhrzeit(daten.uhrzeit)){
-        return res.status(400).json({error: "uhrzeit bitte als HH:MM"})
+        return res.status(400).json({error: "Uhrzeit bitte als HH:MM"})
     }
     if(daten.name.length < 2 || daten.name.length > 100){
-        return res.status(400).json({error: "bitte deinen namen angeben"})
+        return res.status(400).json({error: "Bitte deinen Namen angeben"})
     }
     if(!/^[0-9 +\/()-]{6,30}$/.test(daten.telefon)){
-        return res.status(400).json({error: "bitte eine gültige telefonnummer angeben"})
+        return res.status(400).json({error: "Bitte eine gültige Telefonnummer angeben"})
     }
     if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(daten.email) || daten.email.length > 100){
-        return res.status(400).json({error: "bitte eine gültige e-mail-adresse angeben"})
+        return res.status(400).json({error: "Bitte eine gültige E-Mail-Adresse angeben"})
     }
 
     try {
@@ -87,10 +88,11 @@ export async function postTermin(req, res){
             // 409 = zeit schon belegt, sonst 400
             return res.status(ergebnis.status).json({error: ergebnis.fehler})
         }
+        sendeBestaetigung(daten, ergebnis.termin)
         res.status(201).json(ergebnis.termin)
     }catch (err) {
         console.log(err)
-        res.status(500).json({ error: "termin konnte nicht gebucht werden"})
+        res.status(500).json({ error: "Der Termin konnte nicht gebucht werden"})
     }
 
 
@@ -106,7 +108,7 @@ export async function getTerminZumCode(req, res){
         res.status(200).json(ergebnis.termin)
     }catch (err){
         console.log(err)
-        res.status(500).json({error: "termin konnte nicht geladen werden"})
+        res.status(500).json({error: "Der Termin konnte nicht geladen werden"})
     }
 }
 
@@ -118,9 +120,9 @@ export async function putStorno(req, res){
         if(ergebnis.fehler){
             return res.status(ergebnis.status).json({error: ergebnis.fehler})
         }
-        res.status(200).json({message:"dein termin wurde storniert"})
+        res.status(200).json({message:"Dein Termin wurde storniert"})
         }catch (err){
         console.log(err)
-        res.status(500).json({error: "termin konnte nicht storniert werden"})
+        res.status(500).json({error: "Der Termin konnte nicht storniert werden"})
     }
 }

@@ -17,4 +17,13 @@ app.use('/api', (_req, res)=> {
     res.status(404).json({error: "keine route gefunden"})
 })
 
+// fängt alles ab, was die controller nicht selbst behandeln, z.b. kaputtes json
+app.use((err, _req, res, _next) => {
+    if (err.status >= 400 && err.status < 500) {
+        return res.status(err.status).json({error: "die anfrage ist ungültig"})
+    }
+    console.error(err)
+    res.status(500).json({error: "da ist etwas schiefgelaufen"})
+})
+
 app.listen(PORT, () => { console.log(`Server läuft auf http://localhost:${PORT}`)})

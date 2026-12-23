@@ -10,6 +10,14 @@ function personAusEingabe(wert){
     return Number(wert)
 }
 
+// fehlende felder werden '' und fallen so durch die prüfung (nicht "undefined")
+function textAusEingabe(wert){
+    if(typeof wert !== 'string'){
+        return ''
+    }
+    return wert.trim()
+}
+
 export async function getFreieZeiten(req, res){
     const leistungId = Number(req.query.leistung_id)
     const datum = req.query.datum
@@ -29,7 +37,7 @@ export async function getFreieZeiten(req, res){
 try {
     const ergebnis = await freieZeiten(leistungId, datum, mitarbeiterId)
     if(ergebnis.fehler){
-        return res.status(400).json({error: "fehlerhaftes ergebnis" })
+        return res.status(400).json({error: ergebnis.fehler})
     }
     res.status(200).json(ergebnis.zeiten)
 }catch (err) {
@@ -39,15 +47,15 @@ try {
 }
 
 export async function postTermin(req, res){
-    const body = req.body
+    const body = req.body ?? {}
     const daten = {
         leistung_id: Number(body.leistung_id),
         mitarbeiter_id: personAusEingabe(body.mitarbeiter_id),
         datum: body.datum,
         uhrzeit: body.uhrzeit,
-        name: String(body.name),
-        telefon: String(body.telefon),
-        email: String(body.email).toLowerCase()
+        name: textAusEingabe(body.name),
+        telefon: textAusEingabe(body.telefon),
+        email: textAusEingabe(body.email).toLowerCase()
     }
 
 
@@ -77,8 +85,7 @@ export async function postTermin(req, res){
         const ergebnis = await buchen(daten)
         if(ergebnis.fehler){
             // 409 = zeit schon belegt, sonst 400
-            const status = ergebnis.fehler.includes('belegt') ? 409 : 400
-            return res.status(status).json({error: ergebnis.fehler})
+            return res.status(ergebnis.status).json({error: ergebnis.fehler})
         }
         res.status(201).json(ergebnis.termin)
     }catch (err) {
@@ -92,7 +99,7 @@ export async function postTermin(req, res){
 //GET /api/termine/:code  termin vor dem stornieren
 export async function getTerminZumCode(req, res){
     try{
-        const ergebnis = await getTerminZumCode(req.params.code)
+        const ergebnis = await terminZumCode(req.params.code)
         if(ergebnis.fehler){
             return res.status(404).json({error: ergebnis.fehler})
         }
@@ -107,9 +114,9 @@ export async function getTerminZumCode(req, res){
 //PUT api/termine/:code/storno
 export async function putStorno(req, res){
     try{
-        const message = await stornierenMitCode(req.params.code)
-        if(message){
-            return res.status(400).json({error:message})
+        const ergebnis = await stornierenMitCode(req.params.code)
+        if(ergebnis.fehler){
+            return res.status(ergebnis.status).json({error: ergebnis.fehler})
         }
         res.status(200).json({message:"dein termin wurde storniert"})
         }catch (err){

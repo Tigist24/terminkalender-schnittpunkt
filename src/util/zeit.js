@@ -1,6 +1,3 @@
-
-
-
 //hilfsfunktionen für die buchung
 export function uhrzeitZuMinuten(uhrzeit){
     const teile = uhrzeit.split(':')
@@ -31,7 +28,8 @@ export function datetimeZuDate(datetime){
 
 
 export function wochentag(datum){
-    return new Date(datum).getDay()
+    // mit uhrzeit, sonst liest javascript das datum als UTC
+    return new Date(datum + 'T00:00').getDay()
 }
 
 export const wochentage = ['Sonntag', 'Montag', 'Dienstag', 'Mittwoch', 'Donnerstag', 'Freitag', 'Samstag']
@@ -44,7 +42,7 @@ export function istDatum(text) {
     if (!/^\d{4}-\d{2}-\d{2}$/.test(text)) {
         return false
     }
-    return datumZuText(new Date(text)) == text
+    return datumZuText(new Date(text + 'T00:00')) == text
 }
 
 export function datumZuText(datum){
@@ -64,15 +62,3 @@ export function heute(){
 export function zuDatetime(datum, minuten){
     return datum+' '+minutenZuUhrzeit(minuten)+ ':00'
 }
-// ///////////////////////////////////////////////////////////////////
-// // überschneidung zweier zeiträume
-// function overlaps(startA, endA, startB, endB) {
-//     return startA < endB && endA > startB
-// }///////////////////////////////////////////////////////////
-// // console.log(datetimeZuMinuten('2026-11-17 09:15:00'))
-// console.log(wochentag(new Date()))
-// console.log(istUhrzeit('13:45'))
-// console.log(zweistellig(9))
-
-// console.log(heute())                    // soll das heutige datum sein: 2026-11-18
-// console.log(wochentag('2026-11-24'))    // soll 2 sein (dienstag)

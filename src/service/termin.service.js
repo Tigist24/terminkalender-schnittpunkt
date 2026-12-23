@@ -2,14 +2,14 @@
 import { findById as findLeistung } from "../repositories/leistung.repository.js"
 import { findByLeistung } from "../repositories/mitarbeiter.repository.js"
 import { pool } from "../util/db.js"
-import { terminErstellen, sperrePerson, hatUeberschneidung, findByCode, statusAendern } from "../repositories/termin.repository.js"
+import { terminErstellen, sperrePerson, hatUeberschneidung, anzahlAmTag, findByCode, stornieren } from "../repositories/termin.repository.js"
 import { uhrzeitZuMinuten, minutenZuUhrzeit, zuDatetime, datetimeZuDate, wochentag, wochentagName } from "../util/zeit.js"
 import { speichern as speichereKunde } from "../repositories/kunde.repository.js"
 import crypto from 'crypto'
 
 const oeffnungszeiten = [
-    'geschlossen',                           // sonntag (0)
-    'geschlossen',                           // montag (1)
+    null,                                   // sonntag (0) geschlossen
+    null,                                   // montag (1) geschlossen
     { von: '09:00', bis: '18:00' },         // dienstag (2)
     { von: '09:00', bis: '18:00' },         // mittwoch (3)
     { von: '09:00', bis: '18:00' },         // donnerstag (4)
@@ -24,9 +24,21 @@ const storno_frist = 24
 
 
 
+// heute + 3 monate. gibt es den tag im zielmonat nicht (30.11. -> 30.02.),
+// gilt der letzte tag des monats
+function spaetesterBeginn() {
+    const spaeteste = new Date()
+    const tag = spaeteste.getDate()
+    spaeteste.setMonth(spaeteste.getMonth() + monate_voraus)
+    if (spaeteste.getDate() != tag) {
+        spaeteste.setDate(0)
+    }
+    return spaeteste
+}
+
 export function pruefeZeitRegeln(datum, startMinuten, dauer) {
     const offen = oeffnungszeiten[wochentag(datum)]
-    if (offen==='geschlossen') {
+    if (!offen) {
         return 'Am ' + wochentagName(datum) + ' ist der Salon geschlossen'
     }
     if (startMinuten % minuten_takt != 0) {
@@ -38,13 +50,11 @@ export function pruefeZeitRegeln(datum, startMinuten, dauer) {
 
     const beginn = datetimeZuDate(zuDatetime(datum, startMinuten))
     const frueheste = new Date(Date.now() + stunden_vorlauf * 60 * 60 * 1000)
-    const spaeteste = new Date()
     if (beginn < frueheste) {
         return 'Online geht es nur mindestens ' + stunden_vorlauf + ' Stunden vorher, kurzfristig bitte anrufen'
     }
-   
-    spaeteste.setMonth(spaeteste.getMonth() + monate_voraus)
-    if (beginn > spaeteste) {
+
+    if (beginn > spaetesterBeginn()) {
         return 'Termine gehen höchstens ' + monate_voraus + ' Monate im Voraus'
     }
     return null
@@ -58,6 +68,16 @@ async function moeglichePersonen(leistungId, mitarbeiterId) {
         return personen // "egal welche"
     }
     return personen.filter(person => person.id == mitarbeiterId)
+}
+
+// wenigste termine am tag zuerst, bei gleichstand bleibt die reihenfolge nach id
+async function sortiereNachAuslastung(conn, personen, datum) {
+    const mitAnzahl = []
+    for (const person of personen) {
+        const anzahl = await anzahlAmTag(conn, person.id, datum)
+        mitAnzahl.push({ ...person, anzahl })
+    }
+    return mitAnzahl.sort((a, b) => a.anzahl - b.anzahl)
 }
 
 // gibt { fehler } oder { zeiten: ['09:00', '09:15', ...] } zurück
@@ -78,7 +98,6 @@ export async function freieZeiten(leistungId, datum, mitarbeiterId) {
    
     const dauer = leistung.dauer_minuten
     const zeiten = []
-    console.log('test', wochentag(datum), offen, leistung.dauer_minuten, pruefeZeitRegeln(datum, 600, 30))
 
     for (let start = uhrzeitZuMinuten(offen.von); start + dauer <= uhrzeitZuMinuten(offen.bis); start += minuten_takt) {
         if (pruefeZeitRegeln(datum, start, dauer)) {
@@ -99,22 +118,22 @@ export async function freieZeiten(leistungId, datum, mitarbeiterId) {
     return { zeiten: zeiten }
 }
 ////////
-    // gibt { fehler } oder { termin } zurück
+    // gibt { fehler, status } oder { termin } zurück
 export async function buchen(daten) {
     const leistung = await findLeistung(daten.leistung_id)
     if (!leistung || !leistung.aktiv) {
-        return { fehler: 'die leistung gibt es nicht' }
+        return { fehler: 'die leistung gibt es nicht', status: 400 }
     }
 
     const start = uhrzeitZuMinuten(daten.uhrzeit)
     const regelNichtEingehalten = pruefeZeitRegeln(daten.datum, start, leistung.dauer_minuten)
     if (regelNichtEingehalten) {
-        return { fehler: regelNichtEingehalten }
+        return { fehler: regelNichtEingehalten, status: 400 }
     }
 
     const personen = await moeglichePersonen(leistung.id, daten.mitarbeiter_id)
     if (personen.length == 0) {
-        return { fehler: 'diese mitarbeiter*in bietet diese leistung nicht an' }
+        return { fehler: 'diese person bietet diese leistung nicht an', status: 400 }
     }
 
     const beginn = zuDatetime(daten.datum, start)
@@ -125,10 +144,18 @@ export async function buchen(daten) {
     try {
         await conn.beginTransaction()
 
-        // erst sperren, dann prüfen
-        let gewaehlt = null
+        // erst ALLE personen sperren, dann prüfen: das erste normale SELECT legt den
+        // lesestand der transaktion fest. würde danach noch auf eine sperre gewartet,
+        // wären termine unsichtbar, die währenddessen gespeichert wurden (doppelbuchung).
+        // die reihenfolge nach id verhindert deadlocks.
         for (const person of personen) {
             await sperrePerson(conn, person.id)
+        }
+
+        // bei "egal" bekommt die person den termin, die an dem tag am wenigsten hat
+        const reihenfolge = await sortiereNachAuslastung(conn, personen, daten.datum)
+        let gewaehlt = null
+        for (const person of reihenfolge) {
             const belegt = await hatUeberschneidung(conn, person.id, beginn, ende)
             if (!belegt) {
                 gewaehlt = person
@@ -137,7 +164,7 @@ export async function buchen(daten) {
         }
         if (!gewaehlt) {
             await conn.rollback()
-            return { fehler: 'dieses zeitfenster ist schon belegt, wähle ein anderes' }
+            return { fehler: 'dieses zeitfenster ist schon belegt, wähle ein anderes', status: 409 }
         }
 
         const kundeId = await speichereKunde(conn, daten)
@@ -182,19 +209,23 @@ export async function terminZumCode(code) {
 }
 
 // stornieren nur bis 24 stunden vorher
+// gibt { fehler, status } oder {} zurück
 export async function stornierenMitCode(code) {
     const termin = await findByCode(code)
     if (!termin) {
-        return 'zu diesem code gibt es keinen termin'
+        return { fehler: 'zu diesem code gibt es keinen termin', status: 404 }
     }
     if (termin.status != 'gebucht') {
-        return 'dieser termin ist schon ' + termin.status
+        return { fehler: 'dieser termin ist schon ' + termin.status, status: 409 }
     }
     const grenze = new Date(Date.now() + storno_frist * 60 * 60 * 1000)
     if (datetimeZuDate(termin.beginn) < grenze) {
-        return 'weniger als ' + storno_frist + ' stunden vorher geht das nur telefonisch über den salon'
+        return {
+            fehler: 'weniger als ' + storno_frist + ' stunden vorher geht das nur telefonisch über den salon',
+            status: 403
+        }
     }
-    await statusAendern(termin.id, 'storniert')
-    return null
+    await stornieren(termin.id)
+    return {}
 }
 

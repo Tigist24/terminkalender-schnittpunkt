@@ -57,7 +57,7 @@ CREATE TABLE termin (
     primary key (id),
     CONSTRAINT uq_storno_code_termin unique (storno_code),
     CONSTRAINT chk_termin_zeitraum CHECK (ende > beginn),
-    CONSTRAINT chk_termin_preis CHECK (preis > 0),
+    CONSTRAINT chk_termin_preis CHECK (preis >= 0),
     CONSTRAINT fk_termin_kunde FOREIGN KEY (kunde_id) REFERENCES kunde (id),
     CONSTRAINT fk_termin_mitarbeiter FOREIGN KEY (mitarbeiter_id) REFERENCES mitarbeiter (id),
     CONSTRAINT fk_termin_leistung FOREIGN KEY (leistung_id) REFERENCES leistung (id)
@@ -66,7 +66,7 @@ CREATE TABLE termin (
 
 -- ---------generierte beispeldaten-----------------------------------------
 
--- Leistungen laut Protokoll (D-01), Preise in Cent
+-- Leistungen laut Protokoll (D-01), Preise in Euro
 INSERT INTO leistung (id, name, dauer_minuten, preis) VALUES
   (1, 'Herrenschnitt',       30, 28.00),
   (2, 'Damenschnitt',        45, 42.00),
@@ -97,25 +97,32 @@ INSERT INTO kunde (id, name, telefon, email) VALUES
 
 -- Termine: Ende = Beginn + Dauer, Preis = Preis der Leistung,
 -- keine Überschneidungen pro Person, alles in Öffnungszeit und 15-Min-Raster.
+-- Die Tage werden relativ zu heute berechnet, damit immer Termine in der Zukunft liegen:
+-- @di = der nächste Dienstag nach heute, @sa = der Samstag derselben Woche.
 -- Stornocodes sind zum Testen bewusst leicht lesbar.
+SET @di = DATE_ADD(CURDATE(), INTERVAL (7 - (WEEKDAY(CURDATE()) + 6) % 7) DAY);
+SET @sa = DATE_ADD(@di, INTERVAL 4 DAY);
+SET @di_alt = DATE_SUB(@di, INTERVAL 7 DAY);
+SET @sa_alt = DATE_SUB(@sa, INTERVAL 14 DAY);
+
 INSERT INTO termin
   (kunde_id, mitarbeiter_id, leistung_id, beginn, ende, preis, status, storno_code) VALUES
-  -- Sa 14.11. (Vergangenheit)
-  (2, 2, 1, '2026-11-14 10:00', '2026-11-14 10:30', 28.00, 'erledigt',  '00000000-0000-4000-8000-000000000001'),
-  (4, 3, 5, '2026-11-14 11:00', '2026-11-14 11:15', 12.00, 'storniert', '00000000-0000-4000-8000-000000000002'),
-  -- Di 17.11.
-  (1, 1, 6, '2026-11-17 09:00', '2026-11-17 10:30', 75.00, 'gebucht',   '00000000-0000-4000-8000-000000000003'),
-  (2, 3, 1, '2026-11-17 09:30', '2026-11-17 10:00', 28.00, 'gebucht',   '00000000-0000-4000-8000-000000000004'),
-  (3, 2, 2, '2026-11-17 10:00', '2026-11-17 10:45', 42.00, 'gebucht',   '00000000-0000-4000-8000-000000000005'),
-  (5, 3, 4, '2026-11-17 10:15', '2026-11-17 10:35', 16.00, 'gebucht',   '00000000-0000-4000-8000-000000000006'),
-  -- Sa 21.11. (Grenzfall: endet genau um 14:00)
-  (3, 2, 2, '2026-11-21 13:15', '2026-11-21 14:00', 42.00, 'gebucht',   '00000000-0000-4000-8000-000000000007'),
-  -- Di 24.11. (voller Tag zum Testen der Tagesübersicht)
-  (3, 1, 3, '2026-11-24 09:00', '2026-11-24 09:30', 22.00, 'gebucht',   '00000000-0000-4000-8000-000000000008'),
-  (5, 1, 2, '2026-11-24 10:00', '2026-11-24 10:45', 42.00, 'gebucht',   '00000000-0000-4000-8000-000000000009'),
-  (1, 2, 6, '2026-11-24 09:00', '2026-11-24 10:30', 75.00, 'gebucht',   '00000000-0000-4000-8000-000000000010'),
-  (4, 2, 1, '2026-11-24 11:00', '2026-11-24 11:30', 28.00, 'gebucht',   '00000000-0000-4000-8000-000000000011'),
-  (2, 3, 5, '2026-11-24 09:00', '2026-11-24 09:15', 12.00, 'gebucht',   '00000000-0000-4000-8000-000000000012'),
-  (4, 3, 4, '2026-11-24 09:15', '2026-11-24 09:35', 16.00, 'gebucht',   '00000000-0000-4000-8000-000000000013'),
-  (5, 3, 3, '2026-11-24 14:00', '2026-11-24 14:30', 22.00, 'gebucht',   '00000000-0000-4000-8000-000000000014'),
-  (2, 1, 1, '2026-11-24 17:30', '2026-11-24 18:00', 28.00, 'gebucht',   '00000000-0000-4000-8000-000000000015');
+  -- vorletzter Samstag (Vergangenheit)
+  (2, 2, 1, TIMESTAMP(@sa_alt, '10:00'), TIMESTAMP(@sa_alt, '10:30'), 28.00, 'erledigt',  '00000000-0000-4000-8000-000000000001'),
+  (4, 3, 5, TIMESTAMP(@sa_alt, '11:00'), TIMESTAMP(@sa_alt, '11:15'), 12.00, 'storniert', '00000000-0000-4000-8000-000000000002'),
+  -- letzter Dienstag (oder heute)
+  (1, 1, 6, TIMESTAMP(@di_alt, '09:00'), TIMESTAMP(@di_alt, '10:30'), 75.00, 'gebucht',   '00000000-0000-4000-8000-000000000003'),
+  (2, 3, 1, TIMESTAMP(@di_alt, '09:30'), TIMESTAMP(@di_alt, '10:00'), 28.00, 'gebucht',   '00000000-0000-4000-8000-000000000004'),
+  (3, 2, 2, TIMESTAMP(@di_alt, '10:00'), TIMESTAMP(@di_alt, '10:45'), 42.00, 'gebucht',   '00000000-0000-4000-8000-000000000005'),
+  (5, 3, 4, TIMESTAMP(@di_alt, '10:15'), TIMESTAMP(@di_alt, '10:35'), 16.00, 'gebucht',   '00000000-0000-4000-8000-000000000006'),
+  -- nächster Samstag (Grenzfall: endet genau um 14:00)
+  (3, 2, 2, TIMESTAMP(@sa, '13:15'), TIMESTAMP(@sa, '14:00'), 42.00, 'gebucht',   '00000000-0000-4000-8000-000000000007'),
+  -- nächster Dienstag (voller Tag zum Testen der Tagesübersicht)
+  (3, 1, 3, TIMESTAMP(@di, '09:00'), TIMESTAMP(@di, '09:30'), 22.00, 'gebucht',   '00000000-0000-4000-8000-000000000008'),
+  (5, 1, 2, TIMESTAMP(@di, '10:00'), TIMESTAMP(@di, '10:45'), 42.00, 'gebucht',   '00000000-0000-4000-8000-000000000009'),
+  (1, 2, 6, TIMESTAMP(@di, '09:00'), TIMESTAMP(@di, '10:30'), 75.00, 'gebucht',   '00000000-0000-4000-8000-000000000010'),
+  (4, 2, 1, TIMESTAMP(@di, '11:00'), TIMESTAMP(@di, '11:30'), 28.00, 'gebucht',   '00000000-0000-4000-8000-000000000011'),
+  (2, 3, 5, TIMESTAMP(@di, '09:00'), TIMESTAMP(@di, '09:15'), 12.00, 'gebucht',   '00000000-0000-4000-8000-000000000012'),
+  (4, 3, 4, TIMESTAMP(@di, '09:15'), TIMESTAMP(@di, '09:35'), 16.00, 'gebucht',   '00000000-0000-4000-8000-000000000013'),
+  (5, 3, 3, TIMESTAMP(@di, '14:00'), TIMESTAMP(@di, '14:30'), 22.00, 'gebucht',   '00000000-0000-4000-8000-000000000014'),
+  (2, 1, 1, TIMESTAMP(@di, '17:30'), TIMESTAMP(@di, '18:00'), 28.00, 'gebucht',   '00000000-0000-4000-8000-000000000015');

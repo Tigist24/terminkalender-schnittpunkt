@@ -1,0 +1,36 @@
+services: 
+  db:
+    image: mysql:8.4
+    environment:
+      MYSQL_DATABASE: schnittpunkt
+      MYSQL_USER: schnittpunkt
+      MYSQL_PASSWORD: ${DB_PASSWORD}
+      MYSQL_RANDOM_ROOT_PASSWORD: "yes"
+      TZ: Europe/Berlin
+    volumes: 
+      - db-daten:/var/lib/mysql
+      - ./sql/schema.sql:/docker-entrypoint-initdb.d/schema.sql:ro
+    healthcheck:
+      test: ["CMD-SHELL", "mysqladmin ping -h 127.0.0.1 -u schnittpunkt -p\"$$MYSQL_PASSWORD\" --silent"]
+      interval: 5s
+      retries: 20
+      start_period: 60s
+  app:
+    build: .
+    init: true
+    depends_on:
+      db: 
+        condition: service_healthy
+    environment:
+      TZ: Europe/Berlin
+      DB_HOST: db
+      DB_PORT: 3306
+      DB_USER: schnittpunkt
+      DB_PASSWORD: ${DB_PASSWORD}
+      DB_DATABASE: schnittpunkt
+      SALON_PASSWORT: ${SALON_PASSWORT}
+    ports:
+      - "3000:3000"
+
+volumes: 
+  db-daten:

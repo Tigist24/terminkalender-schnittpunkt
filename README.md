@@ -10,6 +10,35 @@ Weitere Dokumente: [Anforderungsliste](docs/anforderungen.md), [ER-Diagramm](doc
 
 ## Installation und Start
 
+### Mit Docker (empfohlen)
+
+Voraussetzung: Docker mit Docker Compose
+
+1. Projekt herunterladen
+
+   ```bash
+   git clone https://github.com/Tigist24/terminkalender-schnittpunkt.git
+   cd terminkalender-schnittpunkt
+   ```
+
+2. Vorlage kopieren und in der `.env` ein eigenes `DB_PASSWORD` und `SALON_PASSWORT` eintragen. Ohne eingetragene Passwörter startet der Server nicht.
+
+   ```bash
+   cp .env.example .env
+   ```
+
+3. Datenbank und Anwendung starten
+
+   ```bash
+   docker compose up --build -d
+   ```
+
+4. http://localhost:3000 öffnen. Beispieldaten sind schon enthalten.
+
+Beenden: `docker compose down`
+
+### Ohne Docker
+
 Voraussetzungen: Node.js ab Version 20 und MySQL 8.
 
 1. Repository klonen und Pakete installieren

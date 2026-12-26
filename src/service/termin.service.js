@@ -18,7 +18,7 @@ const oeffnungszeiten = [
 ]
 
 const minuten_takt = 15
-const stunden_vorlauf = 2
+const stunden_vorlauf = 1
 const monate_voraus = 3
 const storno_frist = 24
 
